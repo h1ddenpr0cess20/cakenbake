@@ -31,6 +31,20 @@ export function createNotes({ game, root = document.body }) {
     crumbs: 'A few moist crumbs — nearly there. A couple more minutes.',
     clean: 'Clean! Out it comes.',
   };
+  /** Why a wait stopped by itself: what is ready for the baker now. */
+  const REACHED = {
+    oven: () => 'The oven is up to heat.',
+    butter: () => 'The butter is soft — ready to cream.',
+    cream: () => 'Pale and fluffy. That’s creamed.',
+    eggs: () => 'The eggs are beaten in.',
+    dry: () => 'Just mixed — stop there.',
+    mixed: () => 'Just mixed — stop there.',
+    creamed: () => 'Pale and fluffy. That’s creamed.',
+    out: () => (game.dish.pan === 'sheet' ? 'Golden at the edges. Out they come.' : 'A toothpick would come out clean. Out they come.'),
+    turn: () => 'Ten minutes in the pans. Turn them out.',
+    long: () => 'An hour and a half on the clock.',
+    cool: () => (game.dish.frosting ? 'Cool enough to frost.' : 'Cool. Ready to serve.'),
+  };
   game.on((e) => {
     if (e.type === 'preheated') tell(`Ding — ${units.temp(e.set)} and holding. The oven is ready.`, 3);
     else if (e.type === 'pan-in' && e.cold) tell('The oven isn’t up to heat yet — it will bake slow and pale, and may not rise.', 3.4);
@@ -44,6 +58,7 @@ export function createNotes({ game, root = document.body }) {
     else if (e.type === 'stand-full') tell('The stand has its layers.');
     else if (e.type === 'mixing' && e.tool === 'mixer' && game.bowl.grams.flour > 0 && game.bowl.mixed >= 0.98) tell('The flour is mixed — the mixer only makes it tough from here.', 3);
     else if (e.type === 'spray') tell('Greased.', 1.2);
+    else if (e.type === 'fast' && e.reached && REACHED[e.reached]) tell(REACHED[e.reached](), 3);
   });
 
   /** The most pressing thing, or nothing, in order of how much it is costing the bake. */

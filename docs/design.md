@@ -201,9 +201,13 @@ under its bowl, and in a close view what is not part of it.
 `game.js` is the glue: where everything is, the pointer and the keys, the
 tools in hand and their poses, the pans' trips from counter to oven to rack,
 the clock, and the events the sound and the notes listen for. Waiting is a
-real part of baking, so the clock can be hurried: sixteen times while there
-is something to watch (the mixer running, a pan in the oven), sixty
-otherwise (the oven heating, the butter softening, the cakes cooling).
+real part of baking, so the clock can be hurried: twenty-four times with
+the mixer running, a hundred and twenty with a pan in the oven, four hundred and eighty
+otherwise (the oven heating, the butter softening, the cakes cooling). A
+wait stops by itself the moment there is something to do: the oven up to
+heat, the butter soft, the creaming done, the bake ready to come out, the
+rounds ready to leave their pans, the cakes cool. So waiting is never
+watching, and a bake that takes forty minutes takes seconds.
 
 `dishes.js` is the menu: per dish, the recipe by weight, its pans and oven,
 its steps, and how each step's progress is read off the bowl, the oven and

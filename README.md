@@ -60,7 +60,7 @@ build), with a preview for every branch.
 | **pans** | Grease the rounds with the spray. Click the bowl to pick it up and hold it over a pan to pour; weigh both the same, the scale reads each pan. For cupcakes fill each cup; for cookies, the scoop, one click a ball, well apart. |
 | **bake** | Click a pan to put it in the oven, again to take it out onto the rack, again to turn it out once it has cooled a little. `O` moves them all. The toothpick tells you how it is going: wet batter, moist crumbs, or clean. |
 | **frost** | Click a cool layer to set it on the stand, the second on top. Load the offset spatula from the buttercream, click the cake to drop a dollop, drag over the top to spread it out and round the edge to coat the sides. Then the piping bag for rosettes, or sprinkles. |
-| **wait** | `space`, or **wait**, runs the clock fast for the long parts: the oven heating, the butter softening, the bake, the cooling. |
+| **wait** | `space`, or **wait**, runs the clock fast for the long parts (the oven heating, the butter softening, the bake, the cooling) and stops by itself when something is ready for you. |
 | **look** | **all · bowl · oven · stand**, or `V`, or the mouse wheel over a station. |
 | **°C / °F** | The **°F** / **°C** chip switches every temperature in the game; the dial steps 25°F in Fahrenheit. A browser set to US English starts in Fahrenheit. |
 | **serve** | The button on the ticket, or `enter`, whenever it looks right. |

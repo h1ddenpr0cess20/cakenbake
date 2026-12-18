@@ -32,7 +32,7 @@ import { createBatterView } from '../view/batter.js';
 import { createCakeView, linear, topHeight } from '../view/cake.js';
 import { createCookieView } from '../view/cookie.js';
 import { CREAM, createFrostingView } from '../view/frosting.js';
-import { DISHES } from './dishes.js';
+import { DISHES, ticket } from './dishes.js';
 import { gradeDish, measureDish } from './grade.js';
 import { createPointer } from './pointer.js';
 
@@ -42,11 +42,19 @@ const DRAG_TOUCH = 16;
 
 /**
  * How much faster the clock runs while the baker is waiting: with something
- * in the oven or the mixer going, not so fast that it is over before it can
- * be caught; with only butter softening or cakes cooling, much faster.
+ * in the oven or the mixer going, fast; with only the oven heating, the
+ * butter softening or the cakes cooling, faster still. Waiting stops by
+ * itself the moment there is something to do (see `reached`), so it can be
+ * this fast and nothing is missed: a bake is a few seconds, not minutes.
  */
-export const FAST = 16;
-export const FAST_IDLE = 60;
+export const FAST = 120;
+export const FAST_IDLE = 480;
+/** The mixer is watched more closely: a minute too long is a tough cake. */
+const FAST_MIXING = 24;
+/** How long the rounds sit in their pans on the rack before they are turned out, in seconds. */
+const IN_PANS = 600;
+/** The longest a wait runs with nothing coming, in seconds: longer than any cooling. */
+const LONGEST_WAIT = 90 * 60;
 
 /** The longest step any simulation is asked to take, in seconds. */
 const STEP = 0.5;
@@ -248,6 +256,7 @@ export function createGame({ stage, GFX, kitchen }) {
       const shut = !state.oven.state.door;
       if (shut) openDoor(true);
       pan.where = 'rack';
+      pan.outAt = state.clock;
       placePan(pan);
       emit('pan-out', { pan });
       if (shut) closeSoon();
@@ -1063,6 +1072,7 @@ export function createGame({ stage, GFX, kitchen }) {
       openDoor(true);
       for (const p of inOven) {
         p.where = 'rack';
+        p.outAt = state.clock;
         placePan(p);
       }
       emit('pan-out', { pan: inOven[0] });
@@ -1362,7 +1372,44 @@ export function createGame({ stage, GFX, kitchen }) {
   /** Set from outside for the screen's own units: how a temperature reads. */
   let units = null;
 
-  const hurry = () => (state.mixing || state.pans.some((p) => p.where === 'oven') ? FAST : FAST_IDLE);
+  const hurry = () => (state.mixing ? FAST_MIXING : state.pans.some((p) => p.where === 'oven') ? FAST : FAST_IDLE);
+
+  /**
+   * What a wait is waiting for: the next step on the ticket ticked (the oven
+   * hot, the butter soft, the creaming done, the cakes cool), the bake ready
+   * to come out, or the rounds ready to come out of their pans. Whatever was
+   * already so when the wait began does not count.
+   */
+  function milestones() {
+    const p = measureDish(game);
+    const done = new Set(ticket(state.dish, p, {}).filter((l) => l.done).map((l) => l.id));
+    if (p.bake.done && p.bake.inOven) done.add('out');
+    /** With the mixer or the spatula going, whatever the ticket is waiting on: creamed, or just mixed, is the place to stop. */
+    if (state.mixing === 'mixer' && !state.bowl.grams.flour && !state.bowl.grams.egg && p.bowl.air >= 0.55) done.add('creamed');
+    if (state.mixing && state.bowl.grams.flour > 0 && p.bowl.mixed >= 0.97) done.add('mixed');
+    if (state.pans.some((pan) => pan.where === 'rack' && pan.kind === 'round' && pan.cake && state.clock - (pan.outAt ?? state.clock) >= IN_PANS)) done.add('turn');
+    return done;
+  }
+  let waitFrom = null, waitedAt = 0;
+  /** While waiting: stop, and say why, once something new is so. */
+  function reached() {
+    if (!state.fast) {
+      waitFrom = null;
+      return;
+    }
+    const now = milestones();
+    if (!waitFrom) {
+      waitFrom = now;
+      waitedAt = state.clock;
+      return;
+    }
+    let what = [...now].find((id) => !waitFrom.has(id));
+    if (!what && state.clock - waitedAt > LONGEST_WAIT) what = 'long';
+    if (!what) return;
+    state.fast = false;
+    waitFrom = null;
+    emit('fast', { on: false, reached: what });
+  }
 
   let fps = 60;
   const game = {
@@ -1459,6 +1506,7 @@ export function createGame({ stage, GFX, kitchen }) {
       state.clock += sdt;
       if (state.live) work(dt);
       simulate(sdt);
+      if (state.live && !state.plated) reached();
       kitchen.updateCamera(dt);
       pose(dt, time);
       updateStream();
