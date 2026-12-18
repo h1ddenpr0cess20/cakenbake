@@ -33,9 +33,9 @@ export const LAYOUTS = Object.freeze({
     rack: { x: 2.6, z: -7.6 },
     scale: { x: -16, z: 3 },
     pans: { x: 3.4, z: 6.4 },
-    eggs: { x: -35.5, z: 0.2 },
-    butter: { x: -26.5, z: 0.6 },
-    stand: { x: -37, z: 10 },
+    eggs: { x: -33.6, z: 0.2 },
+    butter: { x: -25.2, z: 0.6 },
+    stand: { x: -37.4, z: 10.8 },
     frosting: { x: -27.5, z: 9.6 },
     mixer: { x: -8.6, z: 3.2, yaw: 0 },
     spatula: { x: -10.2, z: 14.6, yaw: 1.45 },
@@ -44,7 +44,7 @@ export const LAYOUTS = Object.freeze({
     sprinkles: { x: -21.6, z: 9.4 },
     scoop: { x: -21, z: 15.2, yaw: 1.5 },
     toothpicks: { x: 0.4, z: 15.4 },
-    spray: { x: 18, z: 13 },
+    spray: { x: 10.8, z: 16.4 },
     wall: -15.6,
     depth: [-15.6, 22],
   },
@@ -60,10 +60,10 @@ export const LAYOUTS = Object.freeze({
     pantry: {},
     oven: { x: -13, z: -21.2 },
     rack: { x: 15, z: -8 },
-    scale: { x: -13, z: 7 },
+    scale: { x: -13, z: 8 },
     pans: { x: 4, z: 7 },
-    eggs: { x: 20.5, z: 6.6 },
-    butter: { x: 20.5, z: 12 },
+    eggs: { x: 20.5, z: 8.2 },
+    butter: { x: 20.5, z: 13.4 },
     stand: { x: -19, z: 20 },
     frosting: { x: -6, z: 18 },
     mixer: { x: -24, z: 12 },
@@ -182,8 +182,14 @@ export function buildKitchen({ stage, GFX }) {
    */
   function pack() {
     const rows = LAYOUT.shelves;
-    const keys = ORDER.filter((k) => stocked.includes(k));
+    let keys = ORDER.filter((k) => stocked.includes(k));
     const per = Math.ceil(keys.length / rows.length);
+    /** On two shelves the tallest stand at the back, so nothing in front hides what is behind it; each row still in the usual order. */
+    if (rows.length > 1) {
+      const tall = keys.slice().sort((a, b) => pantry[b].height - pantry[a].height);
+      const rank = (k) => Math.floor(tall.indexOf(k) / per);
+      keys = keys.slice().sort((a, b) => rank(a) - rank(b) || ORDER.indexOf(a) - ORDER.indexOf(b));
+    }
     const mid = { x: (rows[0].x0 + rows[0].x1) / 2, z: rows[0].z };
     for (const k of ORDER) LAYOUT.pantry[k] = { ...mid };
     rows.forEach((row, r) => {
@@ -330,7 +336,6 @@ export function buildKitchen({ stage, GFX }) {
     }
     if (name === 'stand' && finishAt === 'rack') {
       around(LAYOUT.rack, RACK.w / 2 + 0.4, 4, RACK.d / 2 + 0.4);
-      lying(['piping', 'sprinkles']);
       return keep;
     }
     if (name === 'stand') {
@@ -345,7 +350,7 @@ export function buildKitchen({ stage, GFX }) {
     around(LAYOUT.scale, SCALE.w / 2, SCALE.h + 4.5, SCALE.d / 2);
     around(LAYOUT.pans, 8.6, 2.5, 6);
     around(LAYOUT.rack, RACK.w / 2, 2, RACK.d / 2);
-    around(LAYOUT.stand, STAND.r, STAND.h + 3);
+    if (stand.group.visible) around(LAYOUT.stand, STAND.r, STAND.h + 3);
     around(LAYOUT.eggs, 3.6, 2, 2.6);
     around(LAYOUT.butter, 2.4, 1.4, 1.4);
     if (frosting.group.visible) around(LAYOUT.frosting, 3.6, 3);

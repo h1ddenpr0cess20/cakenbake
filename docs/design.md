@@ -177,11 +177,24 @@ the buttercream, the offset spatula, a piping bag, a sprinkle shaker, a
 cookie scoop, baking spray and a cup of toothpicks; on marble against brick.
 
 The pantry is stocked with only what the order needs and packed along the
-shelf by each item's measured width. There are two layouts, a wide one for
-a desktop and a tall one for a phone, and the camera frames whatever has
-to be in shot round the panels that cover the screen. Every prop and pan
-was checked for overlap against every other, with the oven's open door
-counted as part of the oven, in both layouts and for every dish.
+shelf by each item's measured width; on the phone's two shelves the tallest
+stand at the back. Only what the dish uses is on the counter: the stand and
+the offset spatula are the layer cake's, the scoop the cookies', the spray
+the rounds'. There are two layouts, a wide one for a desktop and a tall one
+for a phone, and the camera frames whatever has to be in shot round the
+panels that cover the screen: for the whole counter, everything on it, the
+tools included; for the bowl, the bowl with all that goes into it and the
+pans it goes out to; for the oven, the oven with its door down; for the
+stand, the cake and what it is finished with. The ticket never runs under
+the bar: short of room, only the step in hand says how, and the list
+scrolls with that step in sight.
+
+None of it is allowed to hide anything else. Every dish, every view and a
+range of screens, from a phone to an ultrawide, the door open and shut, was
+checked by casting rays at every object and counting the share of it that
+something else, a panel or the edge of the screen covered, and the layouts
+moved until the only things hidden were the ones meant to be: the scale
+under its bowl, and in a close view what is not part of it.
 
 ## The game (`src/game`)
 

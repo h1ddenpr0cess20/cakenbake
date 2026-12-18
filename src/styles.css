@@ -288,8 +288,12 @@ button {
   overscroll-behavior: contain;
   scrollbar-width: thin;
 }
+/** A list that scrolls fades at whichever end has more past it, so a step cut by the edge reads as more, not as a mistake. */
+#ticket ol[data-more~="up"] { mask-image: linear-gradient(to bottom, transparent 0, #000 22px); }
+#ticket ol[data-more~="down"] { mask-image: linear-gradient(to top, transparent 0, #000 22px); }
+#ticket ol[data-more="up down"] { mask-image: linear-gradient(to bottom, transparent 0, #000 22px, #000 calc(100% - 22px), transparent); }
 /** Short of height, only the step in hand says how: the rest keep their names and their bars. */
-@media (max-height: 860px) {
+@media (max-height: 1000px) {
   #ticket li:not([data-now]) .how { display: none; }
   #ticket li { padding-bottom: 7px; }
   #ticket .tag { margin-bottom: 8px; }

@@ -50,6 +50,14 @@ export function createCard({ game, root = document.body }) {
     </footer>
   `;
   root.appendChild(card);
+  const list = card.querySelector('ol');
+  /** Which ends of the list have steps scrolled past them. */
+  const more = () => {
+    const up = list.scrollTop > 2, down = list.scrollTop + list.clientHeight < list.scrollHeight - 2;
+    list.dataset.more = [up && 'up', down && 'down'].filter(Boolean).join(' ');
+  };
+  list.addEventListener('scroll', more, { passive: true });
+  new ResizeObserver(more).observe(list);
 
   const plate = card.querySelector('[data-act="plate"]');
   plate.addEventListener('click', () => game.plateIt());
@@ -74,6 +82,8 @@ export function createCard({ game, root = document.body }) {
     card.querySelector('.tag').textContent = units.text(dish.tag);
     card.querySelector('ol').innerHTML = dish.steps.map((s) => `
       <li data-step="${s.id}"><span class="what">${escape(units.text(s.what))}</span><span class="short">${escape(s.short)}</span><span class="how"></span>${s.id === 'plate' ? '' : '<i class="bar"><b></b></i>'}</li>`).join('');
+    list.scrollTop = 0;
+    more();
   }
 
   const step = (name) => card.querySelector(`[data-step="${name}"]`);
@@ -116,7 +126,10 @@ export function createCard({ game, root = document.body }) {
         for (const other of card.querySelectorAll('li[data-now]')) delete other.dataset.now;
         li.dataset.now = '';
         const ol = card.querySelector('ol');
-        if (ol.scrollHeight > ol.clientHeight) ol.scrollTop = Math.max(0, li.offsetTop - ol.offsetTop - 24);
+        /** The step before it in sight too, whole, so the list reads on from what was just done. */
+        const from = li.previousElementSibling ?? li;
+        if (ol.scrollHeight > ol.clientHeight) ol.scrollTop = Math.max(0, from.offsetTop - ol.offsetTop - ol.clientTop);
+        more();
       }
       card.querySelector('.now').textContent = `${li.querySelector('.what').textContent} — ${next.how || 'ready when you are'}`;
     },

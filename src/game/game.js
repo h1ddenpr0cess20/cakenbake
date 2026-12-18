@@ -536,7 +536,9 @@ export function createGame({ stage, GFX, kitchen }) {
     kitchen.tools.offset.loaded(0);
     kitchen.tools.scoop.dough.visible = false;
     kitchen.frosting.group.visible = Boolean(dish.frosting);
-    kitchen.tools.offset.group.visible = kitchen.tools.piping.group.visible = Boolean(dish.frosting);
+    /** The stand and its spatula are the layer cake's alone: cupcakes are piped where they cool, and are not on the counter to be asked about. */
+    kitchen.tools.piping.group.visible = Boolean(dish.frosting);
+    kitchen.tools.offset.group.visible = kitchen.stand.group.visible = dish.id === 'layer';
     kitchen.tools.sprinkles.group.visible = dish.id !== 'cookies';
     kitchen.tools.scoop.group.visible = dish.id === 'cookies';
     kitchen.tools.spray.group.visible = dish.pan === 'round';
@@ -573,6 +575,8 @@ export function createGame({ stage, GFX, kitchen }) {
     state.hand.tool = tool;
     if (tool === 'offset' || tool === 'piping' || (tool === 'sprinkles' && state.dish.id === 'layer')) {
       if (state.dish.id === 'layer' && state.stand.layers.length) look('stand');
+      /** The cupcakes are finished where they cool: the bag or the sprinkles in hand, the camera goes to the rack. */
+      if (state.dish.id === 'cupcakes' && state.cupcakes.length) look('stand');
     }
     emit('tool', { tool });
     return tool;
@@ -711,7 +715,7 @@ export function createGame({ stage, GFX, kitchen }) {
     push('knob', oven.knob.getWorldPosition(v3()), 1.6);
     push('door', oven.handle.getWorldPosition(v3()), 3.4);
     push('tare', kitchen.scale.button.getWorldPosition(v3()), 0.9);
-    if (state.dish.frosting) push('cream', kitchen.frosting.group.localToWorld(v3(0, 2, 0)), 3.2);
+    if (state.dish.frosting && state.dish.id === 'layer') push('cream', kitchen.frosting.group.localToWorld(v3(0, 2, 0)), 3.2);
     /** Holding something, its home is where it is put back. */
     if (tool !== 'hand' && homes.has(tool)) {
       const h = homeOf(tool);
